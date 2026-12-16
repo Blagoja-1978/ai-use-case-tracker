@@ -30,6 +30,7 @@ export default function Dashboard() {
   const inUse = items.filter(u => u.status === 'In use')
   const byStatus = STATUSES.map(s => [s, items.filter(u => u.status === s).length])
   const byDept = Object.entries(group(inUse, u => u.departments?.name || '–')).map(([k, v]) => [k, sum(v)]).sort((a, b) => b[1] - a[1])
+  const hoursByTool = Object.entries(group(inUse, u => u.ai_tool || '–')).map(([k, v]) => [k, sum(v)]).sort((a, b) => b[1] - a[1])
   const byTool = Object.entries(group(items, u => u.ai_tool)).map(([k, v]) => [k, v.length]).sort((a, b) => b[1] - a[1])
 
   return (
@@ -39,9 +40,10 @@ export default function Dashboard() {
         <p className="text-sm text-stone-600">Eingesparte Stunden pro Woche (nur Status „In use“)</p>
         <p className="text-4xl font-semibold" data-testid="total-hours">{sum(inUse)}</p>
       </section>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <Table title="Use Cases pro Status" head={['Status', 'Anzahl']} rows={byStatus} />
         <Table title="Stunden pro Woche nach Abteilung (In use)" head={['Abteilung', 'Stunden']} rows={byDept} />
+        <Table title="Stunden pro Woche nach KI-Tool (In use)" head={['Tool', 'Stunden']} rows={hoursByTool} />
         <Table title="Meistgenutzte KI-Tools" head={['Tool', 'Use Cases']} rows={byTool} />
       </div>
     </div>
